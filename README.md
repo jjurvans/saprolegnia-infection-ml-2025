@@ -3,6 +3,9 @@
 **Data and machine learning models for a Random Forest model predicting *Saprolegnia* infection from water-quality features.**
 ---
 
+<img width="904" height="789" alt="SapproGithubFigure" src="https://github.com/user-attachments/assets/6fba9cee-27e1-4b9a-af5c-13100820b171" />
+
+
 ## Repository structure
 
 ### **Data**
