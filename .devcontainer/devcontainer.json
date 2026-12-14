@@ -1,7 +1,7 @@
 {
   "name": "Saprolegnia infection analysis",
   "image": "python:3.11.9-bookworm",
-  "postCreateCommand": "apt-get update && apt-get install -y libgomp1 && grep -v '^pygam==' requirements.txt | python -m pip install -r - 'progressbar2>=4.2,<5' && python -m pip install --no-deps pygam==0.9.1",
+  "postCreateCommand": "apt-get update && apt-get install -y libgomp1 && grep -v '^pygam==' requirements.txt > /tmp/requirements_filtered.txt && python -m pip install -r /tmp/requirements_filtered.txt 'progressbar2>=4.2,<5' && python -m pip install --no-deps pygam==0.9.1",
   "containerEnv": {
     "MPLBACKEND": "Agg"
   }
