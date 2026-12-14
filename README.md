@@ -32,23 +32,59 @@
 
 ### **Scripts**
 
-- **`aggregate-water-features-daily.py`**  
-  Computes daily means for all features (10-minute raw to daily), except bottom turbidity, which shows circadian variation. Bottom turbidity is aggregated into mean night, morning, afternoon, and evening values. Missing daily values from incomplete bins are imputed using a multivariate iterative imputer.
+- **`01_forward_gam.py`**  
+  Estimates daily infection occurrence probabilities and densities using a
+  walk-forward hurdle generalized additive model (GAM). Only preceding
+  fish-removal records are used to estimate each day's outcome.
 
-- **`walkforward_hurdleGAM_label_estimation.py`**  
-  Estimates daily *Saprolegnia* infection density and occurrence probability using a causal, walk-forward hurdle Generalised Additive Model (GAM). Reconstructs missing infection records by combining logistic and Gamma components, applies uncertainty propagation and detection-limit filtering, and produces `SaprolegniaInfection_LabeledData_2025.csv` together with figures `infection_density_timeseries` and `soft_label_timeseries`.
+- **`02_prepare_daily_data.py`**  
+  Aggregates raw water-quality measurements into daily predictors and
+  combines them with observed and GAM-estimated infection outcomes.
+  Missing water values are retained for subsequent training-fold imputation.
 
-- **`feature_importance_voting_spacing.py`**  
-  Selects predictive time-lagged features from `SaprolegniaInfection_LabeledData_2025.csv` using Random Forest, LightGBM, and XGBoost. Builds 1–28-day lag and rolling features, applies a 14-day within-family spacing rule to avoid redundancy, and identifies the most stable predictors across time-series folds using model-averaged importances and stability metrics.
+- **`03_compare_models.py`**  
+  Compares Random Forest, LightGBM and XGBoost using nested chronological
+  cross-validation. Performs feature ranking, feature selection and
+  hyperparameter optimization. Generates Supplementary Figures S1–S4.
 
-- **`evaluate_topk_temporal_features.py`**  
-  Evaluates Top-K temporal feature sets from `feature_importance_voting_spacing.py` using time-series cross-validation with ensemble models (RF, LGBM, XGB).Produces baseline metrics and comparative Brier/Log-Loss performance plots under weighted and unweighted evaluation schemes.
+- **`04_weighted_rf_cv.py`**  
+  Performs nested chronological cross-validation of the Random Forest
+  models using observed-only and combined outcomes. Generates out-of-fold
+  predictions, performance metrics and fold-specific feature selections.
 
-- **`RF_weighted_optimisation_with_top50.py`**  
-  Performs Random Forest model optimisation on `SaprolegniaInfection_LabeledData_2025.csv` with `topK_global_majority_K50.csv`, using weighted hard-label classification and inverse-variance weighting. Conducts nested time-series cross-validation with a broad deterministic hyperparameter grid, evaluates against constant and persistence (t−1) baselines, and reports probabilistic performance metrics (Brier, Log-Loss, ROC-AUC, PR-AUC) with diagnostic plots.
+- **`05_weighted_rf_holdout.py`**  
+  Trains and calibrates the final Random Forest models and evaluates their
+  performance on the September–October 2025 temporal holdout dataset.
+  Includes seasonal and constant-probability baselines.
 
-- **`saprolegnia-rf-pipeline.py`**  
-  Generates lagged and rolling time-series features from `SaprolegniaInfection_LabeledData_2025.csv`, applies inverse-variance weighting, retains the selected predictors from `topK_global_majority_K50.csv`, and fits a calibrated Random Forest model. Produces SHAP-based interpretability plots, block permutation importance analyses, and calibrated infection-probability forecasts using `TestData.csv` and `NewInfectionDensity.csv`.
+- **`06_interpret_rf.py`**  
+  Evaluates predictor importance using SHapley Additive exPlanations
+  (SHAP) and 14-day block permutation importance. Generates SHAP
+  beeswarm plots, dependence plots and permutation importance figures
+  for both uncalibrated Random Forest models.
+
+- **`07_validation_holdout.py`**  
+  Summarizes validation performance and generates Figure 3, including
+  classification threshold curves, confusion matrices and temporal
+  holdout predictions for both outcome analyses.
+
+---
+
+### Software and dependencies
+
+The analyses were developed using Python 3.11.9.
+The Python package versions are specified in `requirements.txt`.
+
+The repository includes a GitHub Codespaces configuration in
+`.devcontainer/devcontainer.json`.
+
+### Execution order
+
+Run the scripts from the repository root in numerical order.
+
+All intermediate datasets, fitted models, performance tables and figures
+are generated automatically. Existing output files are overwritten when
+the corresponding scripts are rerun.
 
 ---
 ### Contact
