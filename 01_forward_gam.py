@@ -54,7 +54,12 @@ import pandas as pd
 from scipy.special import expit
 from pygam import LogisticGAM, GammaGAM, s
 import matplotlib.pyplot as plt
+import scipy.sparse as sp
 
+for cls in (sp.csr_matrix, sp.csc_matrix, sp.coo_matrix):
+    if not hasattr(cls, 'A'):
+        cls.A = property(cls.toarray)
+        
 DATA_FOLDER = Path(__file__).resolve().parent
 OUTPUT_FOLDER = DATA_FOLDER / 'forward_gam_24_splines_5_lambda'
 MIN_POSITIVE = 15
